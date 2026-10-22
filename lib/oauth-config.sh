@@ -31,7 +31,8 @@ download_extension() {
     
     # Try primary URL first
     if curl -L --fail --retry 3 --connect-timeout 10 \
-       -o "$temp_dir/${extension_name}.tar.gz" "$primary_url"; then
+       -o "$temp_dir/${extension_name}.tar.gz" "$primary_url" \
+       && gzip -t "$temp_dir/${extension_name}.tar.gz" 2>/dev/null; then
         log_info "  ✓ Downloaded $extension_name from primary source"
         return 0
     fi
@@ -41,7 +42,8 @@ download_extension() {
     
     # Try fallback URL
     if curl -L --fail --retry 3 --connect-timeout 10 \
-       -o "$temp_dir/${extension_name}.tar.gz" "$fallback_url"; then
+       -o "$temp_dir/${extension_name}.tar.gz" "$fallback_url" \
+       && gzip -t "$temp_dir/${extension_name}.tar.gz" 2>/dev/null; then
         log_info "  ✓ Downloaded $extension_name from fallback source"
         return 0
     fi
@@ -107,15 +109,15 @@ install_auth_extensions() {
     
     # Download PluggableAuth extension
     if ! download_extension "PluggableAuth" "$temp_dir" \
-        "https://extdist.wmflabs.org/dist/extensions/PluggableAuth-REL1_43-21f9a51.tar.gz" \
-        "https://github.com/wikimedia/mediawiki-extensions-PluggableAuth/archive/refs/heads/REL1_43.tar.gz"; then
+        "https://github.com/wikimedia/mediawiki-extensions-PluggableAuth/archive/refs/heads/REL1_43.tar.gz" \
+        "https://codeload.github.com/wikimedia/mediawiki-extensions-PluggableAuth/tar.gz/refs/heads/REL1_43"; then
         return 1
     fi
     
     # Download OpenIDConnect extension
     if ! download_extension "OpenIDConnect" "$temp_dir" \
-        "https://extdist.wmflabs.org/dist/extensions/OpenIDConnect-REL1_43-c6a351c.tar.gz" \
-        "https://github.com/wikimedia/mediawiki-extensions-OpenIDConnect/archive/refs/heads/REL1_43.tar.gz"; then
+        "https://github.com/wikimedia/mediawiki-extensions-OpenIDConnect/archive/refs/heads/REL1_43.tar.gz" \
+        "https://codeload.github.com/wikimedia/mediawiki-extensions-OpenIDConnect/tar.gz/refs/heads/REL1_43"; then
         return 1
     fi
     
