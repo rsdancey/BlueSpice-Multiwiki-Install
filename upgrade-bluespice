@@ -53,6 +53,20 @@ detect_latest_version() {
     echo "$version"
 }
 
+# BlueSpice publishes wiki-only hotfix tags (e.g. 5.2.7.1) that no other image
+# has, so only BLUESPICE_WIKI_IMAGE may use them. Prints the newest wiki tag in
+# the given release's series, or the release itself if there is no hotfix.
+detect_latest_wiki_tag() {
+    local version="$1"
+    local tag
+    tag=$(curl -sf \
+        "https://hub.docker.com/v2/repositories/bluespice/wiki/tags/?page_size=100&ordering=last_updated" \
+        2>/dev/null \
+        | grep -oP '"name":\s*"\K'"${version//./\\.}"'(\.[0-9]+)?(?=")' \
+        | sort -V | tail -1)
+    echo "${tag:-$version}"
+}
+
 # Read a single value from a KEY=VALUE env file
 read_env_var() {
     local file="$1"
@@ -596,6 +610,7 @@ upgrade_wiki() {
     local want_oauth="$3"
     local want_semantic="$4"
     local target_version="$5"
+    local wiki_tag="$6"
 
     local wiki_dir="${WIKIS_DIR}/${wiki_name}"
     local compose_file="${wiki_dir}/docker-compose.main.yml"
@@ -624,7 +639,7 @@ upgrade_wiki() {
     db_pass=$(read_env_var "$env_file" "DB_PASS")
 
     log_info "  Current version : ${current_version:-unknown}"
-    log_info "  Target version  : $target_version"
+    log_info "  Target version  : $target_version (wiki image ${wiki_tag})"
     log_info "  Edition         : ${edition:-unknown}"
 
     # Check extension presence on HOST VOLUME before any container changes.
@@ -637,8 +652,8 @@ upgrade_wiki() {
     log_info "  OAuth    : currently=${had_oauth}    → requested=${want_oauth}"
     log_info "  Semantic : currently=${had_semantic} → requested=${want_semantic}"
 
-    if [[ "$current_version" == "$target_version" ]]; then
-        log_warn "  Wiki is already on $target_version."
+    if [[ "$(read_env_var "$env_file" "BLUESPICE_WIKI_IMAGE")" == "bluespice/wiki:${wiki_tag}" ]]; then
+        log_warn "  Wiki is already on $wiki_tag."
         local confirm
         printf "  Proceed anyway? [y/N]: "
         read -r confirm
@@ -710,9 +725,9 @@ upgrade_wiki() {
     ensure_compose_tmpfs "$compose_file" "/tmp/wiki:uid=1002,gid=1002" "wiki-task"
 
     # --- Step 2: Pull new image ---
-    log_info "  Pulling bluespice/wiki:${target_version}..."
-    if ! docker pull "bluespice/wiki:${target_version}"; then
-        log_error "  Failed to pull bluespice/wiki:${target_version} — aborting upgrade for $wiki_name"
+    log_info "  Pulling bluespice/wiki:${wiki_tag}..."
+    if ! docker pull "bluespice/wiki:${wiki_tag}"; then
+        log_error "  Failed to pull bluespice/wiki:${wiki_tag} — aborting upgrade for $wiki_name"
         return 1
     fi
 
@@ -720,11 +735,11 @@ upgrade_wiki() {
     mkdir -p "$BACKUP_DIR"
     cp "$env_file" "${BACKUP_DIR}/${wiki_name}.env.bak"
     sed -i "s/^VERSION=.*/VERSION=${target_version}/" "$env_file"
-    sed -i "s|^BLUESPICE_WIKI_IMAGE=.*|BLUESPICE_WIKI_IMAGE=bluespice/wiki:${target_version}|" "$env_file"
+    sed -i "s|^BLUESPICE_WIKI_IMAGE=.*|BLUESPICE_WIKI_IMAGE=bluespice/wiki:${wiki_tag}|" "$env_file"
     grep -q "^DB_TYPE="    "$env_file" || echo "DB_TYPE=mysql"              >> "$env_file"
     grep -q "^CACHE_HOST=" "$env_file" || echo "CACHE_HOST=bluespice-cache" >> "$env_file"
     grep -q "^CACHE_PORT=" "$env_file" || echo "CACHE_PORT=11211"           >> "$env_file"
-    log_info "  Updated .env to version $target_version"
+    log_info "  Updated .env to version $target_version (wiki image ${wiki_tag})"
 
     # --- Step 3b: Repair LETSENCRYPT_EMAIL ---
     # A missing or placeholder LETSENCRYPT_EMAIL makes acme-companion fall back to
@@ -957,7 +972,7 @@ upgrade_wiki() {
     log_info "  Verifying ConfigManager widget patches..."
     verify_configmanager_patches "$wiki_name"
 
-    log_info "  $wiki_name upgraded to $target_version successfully"
+    log_info "  $wiki_name upgraded to $wiki_tag successfully"
     return 0
 }
 
@@ -1056,6 +1071,9 @@ main() {
 
     echo ""
     local want_gtag want_oauth want_semantic
+    local wiki_tag
+    wiki_tag=$(detect_latest_wiki_tag "$target_version")
+
     want_gtag=$(    ask_yes_no "Install Google Analytics (GTag) support?")
     want_oauth=$(   ask_yes_no "Install OAuth (Google login) support?")
     want_semantic=$(ask_yes_no "Install Semantic Web (SemanticMediaWiki + SESP) support?")
@@ -1064,16 +1082,17 @@ main() {
     log_info "═══════════════════════════════════════════════════"
     log_info "Upgrading wiki   : $wiki_name"
     log_info "Target version   : $target_version"
+    log_info "Wiki image       : bluespice/wiki:$wiki_tag"
     log_info "Google Analytics : $want_gtag"
     log_info "OAuth support    : $want_oauth"
     log_info "Semantic Web     : $want_semantic"
     log_info "Backups          : $BACKUP_DIR"
     log_info "═══════════════════════════════════════════════════"
 
-    if upgrade_wiki "$wiki_name" "$want_gtag" "$want_oauth" "$want_semantic" "$target_version"; then
+    if upgrade_wiki "$wiki_name" "$want_gtag" "$want_oauth" "$want_semantic" "$target_version" "$wiki_tag"; then
         echo "$target_version" > "${SCRIPT_DIR}/BLUESPICE_VERSION"
         log_info ""
-        log_info "Upgrade complete. $wiki_name is now on $target_version."
+        log_info "Upgrade complete. $wiki_name is now on $wiki_tag."
         log_info "Backups: $BACKUP_DIR"
     else
         log_error "Upgrade failed. Restore .env with:"
