@@ -25,6 +25,7 @@ services:
       - /tmp/wiki:uid=1002,gid=1002
     volumes:
       - /opt/bluespice/scripts:/scripts:ro
+      - /opt/bluespice/php-fpm/www.conf:/etc/php84/php-fpm.d/www.conf:ro
       - ${DATA_DIR}/${WIKI_NAME}:/data/bluespice
       - ${DATA_DIR}/${WIKI_NAME}/simplesamlphp:/data/simplesamlphp
       - ${DATA_DIR}/${WIKI_NAME}/extensions/PluggableAuth:/app/bluespice/w/extensions/PluggableAuth
