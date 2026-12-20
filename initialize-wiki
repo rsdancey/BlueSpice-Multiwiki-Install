@@ -354,7 +354,6 @@ prompt_ssl_provider() {
     fi
 
     SSL_PROVIDER="cloudflare"
-    SSL_ENABLED=true
     echo "Create the certificate in Cloudflare (SSL/TLS > Origin Server > Create Certificate)"
     echo "and copy the certificate and private key onto this server as PEM files."
     while true; do
@@ -700,11 +699,12 @@ main() {
         2)
             SETUP_MODE="new"
             SSL_ENABLED=false
+            SSL_PROVIDER="none"
             log_info "Selected: New wiki without SSL"
             ;;
         3)
             SETUP_MODE="restore"
-            SSL_ENABLED=false
+            SSL_ENABLED=true
             printf "Enter path to backup file (.sql): "
             read -r BACKUP_FILE
             while [[ -z "$BACKUP_FILE" ]] || ! validate_file_exists "$BACKUP_FILE" "Backup file"; do
@@ -715,7 +715,7 @@ main() {
             ;;
         4)
             SETUP_MODE="restore_with_images"
-            SSL_ENABLED=false
+            SSL_ENABLED=true
             printf "Enter path to backup file (.sql): "
             read -r BACKUP_FILE
             while [[ -z "$BACKUP_FILE" ]] || ! validate_file_exists "$BACKUP_FILE" "Backup file"; do
@@ -736,7 +736,7 @@ main() {
     # Certificate source. Only asked when this run writes the .env, the wiki
     # serves HTTPS, and the domain is public: non-public domains always get a
     # self-signed certificate below.
-    if [[ "$SKIP_DIRECTORY_SETUP" != "true" ]] && [[ "$SETUP_MODE" != "new" ]] && ! is_nonpublic_domain "$WIKI_DOMAIN"; then
+    if [[ "$SKIP_DIRECTORY_SETUP" != "true" ]] && [[ "$SSL_ENABLED" == "true" ]] && ! is_nonpublic_domain "$WIKI_DOMAIN"; then
         prompt_ssl_provider
     fi
     

@@ -372,9 +372,9 @@ run_bluespice_install() {
     docker exec -e "BASH_ENV=" \
                 -e "WIKI_INITIAL_ADMIN_USER=WikiSysop" \
                 -e "WIKI_INITIAL_ADMIN_PASS=$admin_password" \
-                -e "WIKI_PROTOCOL=https" \
+                -e "WIKI_PROTOCOL=${WIKI_PROTOCOL:-https}" \
                 -e "WIKI_HOST=$WIKI_FQDN" \
-                -e "WIKI_PORT=443" \
+                -e "WIKI_PORT=${WIKI_PORT:-443}" \
                 "$container_name" /app/bin/run-installation
     
     log_info "BlueSpice installation completed"

@@ -48,10 +48,11 @@ services:
       - VIRTUAL_PORT=${VIRTUAL_PORT}
       - LETSENCRYPT_HOST=${LETSENCRYPT_HOST:-}
       - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL:-}
+      - HTTPS_METHOD=${HTTPS_METHOD:-redirect}
       - WIKI_HOST=${WIKI_HOST}
-      - WIKI_PROTOCOL=https
-      - WIKI_PORT=443
-      - WIKI_SERVER=https://${WIKI_HOST}
+      - WIKI_PROTOCOL=${WIKI_PROTOCOL:-https}
+      - WIKI_PORT=${WIKI_PORT:-443}
+      - WIKI_SERVER=${WIKI_PROTOCOL:-https}://${WIKI_HOST}
       - DATADIR=/data/bluespice
       - WIKI_PRE_INIT_SETTINGS_FILE=/data/bluespice/pre-init-settings.php
       - WIKI_POST_INIT_SETTINGS_FILE=/data/bluespice/post-init-settings.php
@@ -84,9 +85,9 @@ services:
       - CACHE_PORT=${CACHE_PORT}
       - EDITION=${EDITION}
       - WIKI_HOST=${WIKI_HOST}
-      - WIKI_PROTOCOL=https
-      - WIKI_PORT=443
-      - WIKI_SERVER=https://${WIKI_HOST}
+      - WIKI_PROTOCOL=${WIKI_PROTOCOL:-https}
+      - WIKI_PORT=${WIKI_PORT:-443}
+      - WIKI_SERVER=${WIKI_PROTOCOL:-https}://${WIKI_HOST}
       - DATADIR=/data/bluespice
       - WIKI_PRE_INIT_SETTINGS_FILE=/data/bluespice/pre-init-settings.php
       - WIKI_POST_INIT_SETTINGS_FILE=/data/bluespice/post-init-settings.php
@@ -132,6 +133,7 @@ services:
       - VIRTUAL_DEST=/
       - LETSENCRYPT_HOST=${LETSENCRYPT_HOST:-}
       - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL:-}
+      - HTTPS_METHOD=${HTTPS_METHOD:-redirect}
     <<: *common-config
     labels:
       com.bluespice.service: "wire"

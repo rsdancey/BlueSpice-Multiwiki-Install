@@ -93,6 +93,8 @@ The interactive wizard prompts for:
   **Let's Encrypt** (the default; visitors reach the server directly) or a
   **Cloudflare Origin Certificate** (the domain is proxied by Cloudflare; see below).
   Non-public domains such as `.local` or `.internal` always get a self-signed certificate.
+  **HTTP only** skips all of this: no certificate, no redirect to HTTPS, no HSTS,
+  and the wiki builds `http://` links.
 - Optional: restore from a database backup and/or image archive
 
 The wizard creates:
