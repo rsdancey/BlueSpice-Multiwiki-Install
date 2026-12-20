@@ -35,12 +35,16 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.
   | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-sudo usermod --append --groups docker "$USER"
+sudo groupadd --force bluespice
+sudo usermod --append --groups docker,bluespice "$USER"
 ```
+
+The `bluespice` group owns the shared data directory (`/bluespice`); the setup
+scripts fail if it doesn't exist.
 
 On Ubuntu, replace `debian` with `ubuntu` in both Docker URLs.
 
-Log out and back in for the group change to take effect, then check that
+Log out and back in for the group changes to take effect, then check that
 `docker run --rm hello-world` works without `sudo`. Do this before step 3:
 the setup scripts run `docker` as your user.
 

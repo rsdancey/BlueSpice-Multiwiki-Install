@@ -53,6 +53,12 @@ if [[ -z "${DB_ROOT_PASS:-}" ]]; then
     echo "Generated new database root password."
 fi
 
+# Record the BlueSpice version for the shared services. bluespice-shared-services
+# falls back to an old default without it, and upgrade-bluespice only rewrites an
+# existing VERSION line, so a fresh install must write one.
+VERSION="${VERSION:-$(cat "${SCRIPT_DIR}/BLUESPICE_VERSION")}"
+echo "Using BlueSpice version: $VERSION"
+
 # Ensure a host-side directory exists with correct group and permissions
 ensure_host_dir_permissions() {
     local path="$1"
@@ -101,6 +107,7 @@ update_or_append_env() {
 update_or_append_env "ADMIN_MAIL" "$ADMIN_MAIL"
 update_or_append_env "DATA_DIR" "$DATA_DIR"
 update_or_append_env "DB_ROOT_PASS" "$DB_ROOT_PASS"
+update_or_append_env "VERSION" "$VERSION"
 
 echo -e "${GREEN}✓ Environment configuration updated${NC}"
 echo
