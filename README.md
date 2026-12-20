@@ -124,6 +124,15 @@ Certificate instead:
    `/bluespice/proxy/certs/<domain>.crt` and `.key`. Let's Encrypt is turned
    off for that wiki (`LETSENCRYPT_HOST` is left unset in its `.env`).
 
+5. Install the proxy's Cloudflare real-IP config, so visitors aren't all seen
+   as Cloudflare's addresses (which would put them under one shared rate
+   limit):
+
+   ```bash
+   sudo cp /core/core_install/proxy-config/03-cloudflare-real-ip.conf /bluespice/proxy/conf.d/
+   docker exec bluespice-proxy nginx -t && docker exec bluespice-proxy nginx -s reload
+   ```
+
 After setup you can delete the copies from step 3. A Cloudflare Origin
 Certificate is trusted only by Cloudflare, so the wiki is reachable only
 through Cloudflare's proxy.
