@@ -28,6 +28,7 @@ declare -A DEFAULT_CONFIG=(
     ["WIKI_LANG"]="en"
     ["SMTP_PORT"]="587"
     ["SSL_ENABLED"]="false"
+    ["SSL_PROVIDER"]="letsencrypt"
     ["SKIP_DIRECTORY_SETUP"]="false"
 )
 
@@ -122,6 +123,7 @@ show_configuration_summary() {
     echo "  Domain: $WIKI_DOMAIN" 
     echo "  Language: $WIKI_LANG"
     echo "  SSL Enabled: $SSL_ENABLED"
+    echo "  Certificate: $SSL_PROVIDER"
     echo ""
     echo "  SMTP Host: $SMTP_HOST"
     echo "  SMTP Port: $SMTP_PORT"
@@ -188,6 +190,11 @@ save_configuration() {
         enable_hsts="false"
         letsencrypt_block="# LETSENCRYPT_HOST intentionally unset: '$WIKI_DOMAIN' is a non-public domain
 # that Let's Encrypt cannot validate. A self-signed certificate is used instead."
+    elif [[ "$SSL_PROVIDER" == "cloudflare" ]]; then
+        # Proxied by Cloudflare: the origin certificate is installed by
+        # initialize-wiki, and acme-companion must leave this wiki alone.
+        letsencrypt_block="# LETSENCRYPT_HOST intentionally unset: '$WIKI_DOMAIN' is proxied by Cloudflare
+# and uses a Cloudflare Origin Certificate instead."
     else
         letsencrypt_block="LETSENCRYPT_HOST=$WIKI_DOMAIN
 LETSENCRYPT_EMAIL=$SMTP_USER"
@@ -270,6 +277,7 @@ BLUESPICE_WIKI_IMAGE=bluespice/wiki:$wiki_version
 
 # SSL Configuration
 SSL_ENABLED=$SSL_ENABLED
+SSL_PROVIDER=$SSL_PROVIDER
 
 # Google Analytics / Tag Manager
 GTAG_ANALYTICS_ID=$GTAG_ANALYTICS_ID

@@ -18,7 +18,33 @@ Repository: https://github.com/rsdancey/BlueSpice-Multiwiki-Install
 
 ## First-Time Setup
 
-### 1. Clone the repository
+### 1. Install Docker and the other prerequisites
+
+A fresh server may not have `git` yet, and Docker must be in place before the
+shared services start, so install everything first:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg git openssl
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+  https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod --append --groups docker "$USER"
+```
+
+On Ubuntu, replace `debian` with `ubuntu` in both Docker URLs.
+
+Log out and back in for the group change to take effect, then check that
+`docker run --rm hello-world` works without `sudo`. Do this before step 3:
+the setup scripts run `docker` as your user.
+
+### 2. Clone the repository
 
 ```bash
 sudo mkdir -p /core
@@ -28,23 +54,6 @@ cd /core
 git clone https://github.com/rsdancey/BlueSpice-Multiwiki-Install.git core_install
 cd core_install
 ```
-
-### 2. Install Docker
-
-```bash
-sudo apt-get install -y ca-certificates curl gnupg
-sudo install -m 0755 -d /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/debian/gpg \
-  | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-sudo chmod a+r /etc/apt/keyrings/docker.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
-  https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
-  | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-sudo apt-get update && sudo apt-get install -y docker-compose-plugin
-sudo usermod --append --groups docker "$USER"
-```
-
-Log out and back in for the group change to take effect.
 
 ### 3. Start shared services
 
@@ -59,7 +68,7 @@ This creates the infrastructure shared by all wikis:
 | MariaDB | `bluespice-database` | One DB server; isolated per-wiki databases and users |
 | OpenSearch | `bluespice-search` | Full-text search |
 | Memcached | `bluespice-cache` | Object cache |
-| Nginx | `bluespice-proxy` | Reverse proxy with Let's Encrypt SSL |
+| Nginx | `bluespice-proxy` | Reverse proxy; HTTPS via Let's Encrypt or an installed certificate |
 
 This only needs to be run once.
 
@@ -76,11 +85,14 @@ The interactive wizard prompts for:
 - Wiki name (identifier, e.g. `mywiki`)
 - Domain name (e.g. `mywiki.example.com`)
 - Language
-- SMTP settings for outbound email (the SMTP username/email is also used as the Let's Encrypt registration address, so the wiki's certificate auto-renews)
+- SMTP settings for outbound email (with Let's Encrypt, the SMTP username/email is also the registration address, so the wiki's certificate auto-renews)
 - Whether to install **OAuth / Google login** (PluggableAuth + OpenIDConnect extensions)
 - Whether to install **Google Analytics** (GTag extension; prompts for your tracking ID if yes)
 - Whether to install **Semantic Web** support (SemanticMediaWiki + SESP extensions)
-- SSL preference
+- SSL preference, and for a public domain served over HTTPS, the certificate source:
+  **Let's Encrypt** (the default; visitors reach the server directly) or a
+  **Cloudflare Origin Certificate** (the domain is proxied by Cloudflare; see below).
+  Non-public domains such as `.local` or `.internal` always get a self-signed certificate.
 - Optional: restore from a database backup and/or image archive
 
 The wizard creates:
@@ -94,6 +106,27 @@ The wizard creates:
 | `/bluespice/WIKI_NAME/` | Persistent runtime data (uploads, extensions, logs, cache) |
 
 It also creates a MariaDB database `WIKI_NAME_wiki` and user `WIKI_NAME_user`, then starts the wiki containers.
+
+### Wikis behind Cloudflare
+
+When the wiki's DNS record is proxied by Cloudflare (orange cloud), Let's
+Encrypt's HTTP check can't reach the server, so use a Cloudflare Origin
+Certificate instead:
+
+1. In Cloudflare, set **SSL/TLS > Overview** to **Full (strict)**.
+2. Create the certificate under **SSL/TLS > Origin Server > Create Certificate**
+   (a wildcard such as `*.example.com` covers every wiki on that domain). Save
+   the certificate and the private key as two PEM files.
+3. Copy both files onto the server, e.g. `scp origin.pem origin.key server:~/`.
+4. Run `./initialize-wiki` and choose **Cloudflare Origin Certificate**. The
+   wizard checks that the key matches the certificate and that the certificate
+   covers the wiki's domain, then installs them as
+   `/bluespice/proxy/certs/<domain>.crt` and `.key`. Let's Encrypt is turned
+   off for that wiki (`LETSENCRYPT_HOST` is left unset in its `.env`).
+
+After setup you can delete the copies from step 3. A Cloudflare Origin
+Certificate is trusted only by Cloudflare, so the wiki is reachable only
+through Cloudflare's proxy.
 
 ### Initial admin credentials
 
