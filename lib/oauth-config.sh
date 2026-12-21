@@ -8,9 +8,10 @@
 check_auth_extensions_needed() {
     local wiki_name="$1"
     
-    # Check if extensions already exist
-    if docker_exec_safe "$wiki_name" "test -d /app/bluespice/w/extensions/PluggableAuth" 2>/dev/null && \
-       docker_exec_safe "$wiki_name" "test -d /app/bluespice/w/extensions/OpenIDConnect" 2>/dev/null; then
+    # Check if extensions already exist. Test for files, not directories: the
+    # compose bind mounts create the extension directories empty on first start.
+    if docker_exec_safe "$wiki_name" "test -f /app/bluespice/w/extensions/PluggableAuth/extension.json" 2>/dev/null && \
+       docker_exec_safe "$wiki_name" "test -f /app/bluespice/w/extensions/OpenIDConnect/vendor/autoload.php" 2>/dev/null; then
         log_info "✓ Authentication extensions already installed"
         return 1
     fi
