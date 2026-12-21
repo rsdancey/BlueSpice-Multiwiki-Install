@@ -5,13 +5,13 @@
 
 set -euo pipefail
 
-# Create pre-init-settings.php with base permissions
+# Create pre-init-settings.php
 create_pre_init_settings() {
     local wiki_dir="$1"
     local wiki_name="$2"
     local pre_init_file="${wiki_dir}/pre-init-settings.php"
     
-    log_info "Creating pre-init-settings.php with email permissions..."
+    log_info "Creating pre-init-settings.php..."
     log_info "Wiki dir: $wiki_dir"
     log_info "Pre-init file path: $pre_init_file"
     
@@ -29,10 +29,6 @@ create_pre_init_settings() {
     
     cat > "$pre_init_file" << PREINIT_EOF
 <?php
-
-# Enable email permissions for users
-\$wgGroupPermissions['user']['sendemail'] = true;
-\$wgGroupPermissions['autoconfirmed']['sendemail'] = true;
 
 # Set temp directory for RunJobsTriggerRunner working dir
 # Note: BlueSpiceFoundation overrides this to BSDATADIR at runtime,

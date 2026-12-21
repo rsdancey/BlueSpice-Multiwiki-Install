@@ -119,7 +119,7 @@ SSL CERTIFICATES:
 
 MAINTENANCE SCRIPTS:
     • Automatic installation of sendTestEmail.php for email testing
-    • Pre-configured email permissions for users and autoconfirmed users
+    • Logged-in users can send email through the wiki (Special:EmailUser)
     • Built-in SMTP configuration validation tools
 
 POST-INSTALLATION:

@@ -85,6 +85,12 @@ $wgWhitelistRead = [
     $userGroupManager->addUserToGroup( $user, 'reviewer' );
 };       
 
+# Let logged-in users send email (Special:EmailUser). BlueSpice assigns rights
+# by role and ignores $wgGroupPermissions for them; by default only the
+# maintenanceadmin role carries sendemail. Add it to the reader role, which the
+# user and sysop groups have.
+$GLOBALS['bsgPermissionConfig']['sendemail'] = [ 'type' => 'global', 'roles' => [ 'reader', 'maintenanceadmin' ] ];
+
 # Post-initialization settings
 # Additional configurations will be appended below
 
