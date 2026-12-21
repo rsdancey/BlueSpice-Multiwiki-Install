@@ -845,7 +845,7 @@ upgrade_wiki() {
         return 1
     fi
     docker exec --user root "$container_name" \
-        chown 1002:bluespice \
+        chown 1002: \
         /data/bluespice/logs/preupdate \
         /data/bluespice/logs/postupdate 2>/dev/null || true
     docker exec "$container_name" chmod 664 \

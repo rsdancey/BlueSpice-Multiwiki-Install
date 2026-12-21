@@ -146,7 +146,7 @@ COMPJSON
 
     # Fix ownership to match the bluespice container user (uid/gid 1002)
     docker_exec_safe "$wiki_name" \
-        "chown -R bluespice:bluespice '${ext_dest}'" 2>/dev/null || true
+        "chown -R bluespice: '${ext_dest}'" 2>/dev/null || true
     docker_exec_safe "$wiki_name" \
         "chmod -R g+rwX '${ext_dest}'" 2>/dev/null || true
 

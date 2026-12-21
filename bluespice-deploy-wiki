@@ -174,7 +174,7 @@ create_data_directories() {
     
     # Create dummy MySQL socket directory to satisfy PHP configuration
     docker_exec_safe "$WIKI_NAME" "mkdir -p /run/mysqld"
-    docker_exec_safe "$WIKI_NAME" "chown -R bluespice:bluespice /run/mysqld"
+    docker_exec_safe "$WIKI_NAME" "chown -R bluespice: /run/mysqld"
     
     # Create BlueSpice-specific subdirectories that containers expect
     # These paths are inside the container at /data/bluespice
@@ -186,21 +186,21 @@ create_data_directories() {
     docker_exec_safe "$WIKI_NAME" "mkdir -p /data/bluespice/cache"
 
     # Ensure the entire /data/bluespice has correct ownership first
-    docker_exec_safe "$WIKI_NAME" "chown -R bluespice:bluespice /data/bluespice"
+    docker_exec_safe "$WIKI_NAME" "chown -R bluespice: /data/bluespice"
 
     # Set proper ownership inside container
-    docker_exec_safe "$WIKI_NAME" "chown -R bluespice:bluespice /data/bluespice/database"
-    docker_exec_safe "$WIKI_NAME" "chown -R bluespice:bluespice /data/bluespice/bluespice"
-    docker_exec_safe "$WIKI_NAME" "chown -R bluespice:bluespice /data/bluespice/simplesamlphp"
-    docker_exec_safe "$WIKI_NAME" "chown -R bluespice:bluespice /data/bluespice/search"
-    docker_exec_safe "$WIKI_NAME" "chown -R bluespice:bluespice /data/bluespice/logs"
+    docker_exec_safe "$WIKI_NAME" "chown -R bluespice: /data/bluespice/database"
+    docker_exec_safe "$WIKI_NAME" "chown -R bluespice: /data/bluespice/bluespice"
+    docker_exec_safe "$WIKI_NAME" "chown -R bluespice: /data/bluespice/simplesamlphp"
+    docker_exec_safe "$WIKI_NAME" "chown -R bluespice: /data/bluespice/search"
+    docker_exec_safe "$WIKI_NAME" "chown -R bluespice: /data/bluespice/logs"
     
     # Ensure temp directory for UUID generator used by GlobalIdGenerator
-    docker_exec_safe "$WIKI_NAME" "mkdir -p /tmp/wiki && chown bluespice:bluespice /tmp/wiki && chmod 1777 /tmp/wiki"
+    docker_exec_safe "$WIKI_NAME" "mkdir -p /tmp/wiki && chown bluespice: /tmp/wiki && chmod 1777 /tmp/wiki"
 
     # Ensure SimpleSAMLphp cert directory for scripts expecting /data/simplesamlphp/certs
     docker_exec_safe "$WIKI_NAME" "mkdir -p /data/simplesamlphp/certs"
-    docker_exec_safe "$WIKI_NAME" "chown -R 1002:bluespice /data/simplesamlphp"
+    docker_exec_safe "$WIKI_NAME" "chown -R 1002: /data/simplesamlphp"
 
     log_info "Data directories created for $WIKI_NAME"
 }
@@ -331,7 +331,7 @@ generate_admin_password() {
 #Create BlueSpice initialization files
 create_bluespice_files() {
     # Ensure /data directory is writable by bluespice user
-    docker_exec_safe "$WIKI_NAME" "chown bluespice:bluespice /data"
+    docker_exec_safe "$WIKI_NAME" "chown bluespice: /data"
     docker_exec_safe "$WIKI_NAME" "chmod 755 /data"
     
     # Create dummy MySQL socket directory to satisfy PHP configuration
@@ -345,7 +345,7 @@ create_bluespice_files() {
 #Run BlueSpice installation
 run_bluespice_install() {
     # Ensure /data directory is writable by bluespice user
-    docker_exec_safe "$WIKI_NAME" "chown bluespice:bluespice /data"
+    docker_exec_safe "$WIKI_NAME" "chown bluespice: /data"
     docker_exec_safe "$WIKI_NAME" "chmod 755 /data"
     
     # Create dummy MySQL socket directory to satisfy PHP configuration
@@ -358,7 +358,7 @@ run_bluespice_install() {
     if ! docker_exec_safe "$WIKI_NAME" "test -f /data/bluespice/initialAdminPassword"; then
         log_info "Password file not found in container, creating it..."
         docker_exec_safe "$WIKI_NAME" "echo '$admin_password' > /data/bluespice/initialAdminPassword"
-        docker_exec_safe "$WIKI_NAME" "chown bluespice:bluespice /data/bluespice/initialAdminPassword"
+        docker_exec_safe "$WIKI_NAME" "chown bluespice: /data/bluespice/initialAdminPassword"
         docker_exec_safe "$WIKI_NAME" "chmod 600 /data/bluespice/initialAdminPassword"
     fi
     
@@ -425,7 +425,7 @@ deploy_wiki() {
             eval "docker compose $compose_files up -d wiki-task"
 
             # Ensure temp directory exists in task container as well
-            docker exec --user root "${CONTAINER_PREFIX}-wiki-task" sh -c "mkdir -p /tmp/wiki && chown bluespice:bluespice /tmp/wiki && chmod 1777 /tmp/wiki"
+            docker exec --user root "${CONTAINER_PREFIX}-wiki-task" sh -c "mkdir -p /tmp/wiki && chown bluespice: /tmp/wiki && chmod 1777 /tmp/wiki"
 
             # Confirm the entrypoint's BlueSpice patches actually behave, so a
             # broken Authentication tab is caught here and not months later when
@@ -442,8 +442,8 @@ deploy_wiki() {
         docker compose -f docker-compose.main.yml -f docker-compose.helper-service.yml up -d
         
         # Ensure temp directory exists in both containers after start
-        docker_exec_safe "$WIKI_NAME" "mkdir -p /tmp/wiki && chown bluespice:bluespice /tmp/wiki && chmod 1777 /tmp/wiki"
-        docker exec --user root "${CONTAINER_PREFIX}-wiki-task" sh -c "mkdir -p /tmp/wiki && chown bluespice:bluespice /tmp/wiki && chmod 1777 /tmp/wiki"
+        docker_exec_safe "$WIKI_NAME" "mkdir -p /tmp/wiki && chown bluespice: /tmp/wiki && chmod 1777 /tmp/wiki"
+        docker exec --user root "${CONTAINER_PREFIX}-wiki-task" sh -c "mkdir -p /tmp/wiki && chown bluespice: /tmp/wiki && chmod 1777 /tmp/wiki"
 
         log_info "Wiki started successfully!"
     fi

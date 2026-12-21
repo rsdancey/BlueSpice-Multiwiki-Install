@@ -24,7 +24,7 @@ ensure_tmp_wiki_dir() {
     for ctr in "$web_container" "$task_container"; do
         if docker inspect --format '{{.State.Running}}' "$ctr" 2>/dev/null | grep -q true; then
             docker exec --user root "$ctr" sh -c \
-                'mkdir -p /tmp/wiki && chown bluespice:bluespice /tmp/wiki && chmod 1777 /tmp/wiki' \
+                'mkdir -p /tmp/wiki && chown bluespice: /tmp/wiki && chmod 1777 /tmp/wiki' \
                 2>/dev/null || log_warn "  Could not ensure /tmp/wiki in ${ctr}"
         fi
     done

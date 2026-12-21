@@ -117,10 +117,13 @@ docker_set_ownership() {
         return 1
     fi
     
-    if ! docker exec --user root "$container_name" chown -R bluespice:bluespice "$object_to_change"; then
+    # "bluespice:" = the bluespice user and its own primary group. Images from
+    # 5.2.8 have no "bluespice" group (the user's group is root), so naming the
+    # group explicitly fails there.
+    if ! docker exec --user root "$container_name" chown -R bluespice: "$object_to_change"; then
         log_error "❌ Docker exec failed!"
         log_error "   Container: $container_name"
-        log_error "   Command: chown bluespice:bluespice $object_to_change"
+        log_error "   Command: chown bluespice: $object_to_change"
         return 1
     fi
 

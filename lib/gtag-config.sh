@@ -150,7 +150,7 @@ install_gtag_extension() {
         rm -rf "$temp_dir"
         return 1
     fi
-    docker_exec_safe "$wiki_name" "chown -R bluespice:bluespice /data/bluespice/extensions/GTag" >/dev/null 2>&1 || true
+    docker_exec_safe "$wiki_name" "chown -R bluespice: /data/bluespice/extensions/GTag" >/dev/null 2>&1 || true
     docker_exec_safe "$wiki_name" "chmod -R g+rwX /data/bluespice/extensions/GTag" >/dev/null 2>&1 || true
 
     # GTag is available at /app via docker-compose volume mount:

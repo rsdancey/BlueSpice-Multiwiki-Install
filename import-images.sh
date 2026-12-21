@@ -215,7 +215,7 @@ import_images() {
     
     # Final ownership fix inside container as backup
     log_info "Ensuring correct ownership inside container..."
-    docker exec "$container_name" sh -c "chown -R bluespice:bluespice /app/bluespice/w/images/ 2>/dev/null || true"
+    docker exec "$container_name" sh -c "chown -R bluespice: /app/bluespice/w/images/ 2>/dev/null || true"
     docker exec "$container_name" sh -c "chmod -R 755 /app/bluespice/w/images/ 2>/dev/null || true"
     
     # Verify ownership was fixed
