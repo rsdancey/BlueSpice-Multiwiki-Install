@@ -219,7 +219,7 @@ Container path: `/data/bluespice/pre-init-settings.php`
 3. Run `patch-bluespice.sh` to re-apply local fixes to files under `/app`
 4. Exec the original `start-web` or `start-task` script
 
-The scripts are shipped in the repo under `scripts/` and installed to `/opt/bluespice/scripts/` by `install_wrapper_scripts()` (`lib/wrapper-scripts.sh`), which both `bluespice-deploy-wiki` and `upgrade-bluespice` call before the containers start.
+The scripts are shipped in the repo under `scripts/` and installed to `/opt/bluespice/scripts/` by `install_wrapper_scripts()` (`lib/wrapper-scripts.sh`), which both `bluespice-deploy-wiki` and `upgrade-bluespice` call before the containers start. The same function installs the PHP-FPM pool config, `php-fpm/www.conf`, to `/opt/bluespice/php-fpm/www.conf`, which `wiki-web` bind-mounts over the image's own.
 
 Installing the scripts is not enough on its own: the wiki's `docker-compose.main.yml` also has to set `entrypoint` to them and bind-mount `/opt/bluespice/scripts` as `/scripts:ro`. New wikis get both from `wiki-template/`; a wiki whose compose file predates the wrappers is repaired by `upgrade-bluespice` in Step 1c3, before the containers are recreated. Without that repair the scripts sit on the host and are never executed.
 

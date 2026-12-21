@@ -41,4 +41,25 @@ install_wrapper_scripts() {
     done
 
     log_info "Installed container wrapper scripts to ${dest_dir}"
+
+    # The PHP-FPM pool config is bind-mounted over the image's own www.conf
+    # (wiki-template/docker-compose.main.yml), so it must exist before wiki-web
+    # starts. If it doesn't, Docker creates a directory at the source path and
+    # the container fails to start; remove such an empty directory first.
+    local fpm_src="${SCRIPT_DIR}/php-fpm/www.conf"
+    local fpm_dest="/opt/bluespice/php-fpm/www.conf"
+    if [[ ! -f "$fpm_src" ]]; then
+        log_error "PHP-FPM pool config not found: ${fpm_src}"
+        return 1
+    fi
+    if [[ -d "$fpm_dest" ]]; then
+        sudo rmdir "$fpm_dest" 2>/dev/null || rmdir "$fpm_dest" || {
+            log_error "${fpm_dest} is a non-empty directory; remove it and retry"
+            return 1
+        }
+    fi
+    sudo install -D -m 0644 "$fpm_src" "$fpm_dest" 2>/dev/null \
+        || install -D -m 0644 "$fpm_src" "$fpm_dest" || return 1
+
+    log_info "Installed PHP-FPM pool config to ${fpm_dest}"
 }
