@@ -17,3 +17,8 @@ proxy
 collabpads
 collabpads-database
 proxy-permissions
+# Known but deliberately unused (not integrated into core_install):
+# backup: added in bluespice-deploy 5.2.8 (helper image, nightly tar backups of
+# one wiki's DATADIR, needs the Docker socket). core_install hosts several wikis
+# per server and backs them up with mediawiki_backup.sh instead.
+backup
